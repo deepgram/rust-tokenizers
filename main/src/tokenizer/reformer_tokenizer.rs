@@ -11,17 +11,14 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::error::TokenizerError;
 use crate::tokenizer::base_tokenizer::{Token, TokenRef};
 use crate::tokenizer::tokenization_utils::{
     bpe, clean_text, decompose_nfkc, fix_mask, is_whitespace, lowercase, split_on_bpe_pairs,
     split_on_special_tokens, whitespace_tokenize, BpeCache,
 };
 use crate::tokenizer::{MultiThreadedTokenizer, Tokenizer};
-use crate::vocab::{BpePairVocab, ReformerVocab, Vocab};
+use crate::vocab::{BpePairVocab, ReformerVocab};
 use crate::Mask;
-use std::collections::HashMap;
-use std::sync::RwLock;
 
 /// # Reformer tokenizer
 pub struct ReformerTokenizer {
@@ -31,34 +28,7 @@ pub struct ReformerTokenizer {
     lower_case: bool,
 }
 
-impl ReformerTokenizer {
-    /// Create a new instance of a `ReformerTokenizer`
-    /// Expects a SentencePiece protobuf file as an input.
-    ///
-    /// # Parameters
-    /// - path (`&str`): path to the SentencePiece model file
-    /// - lower_case (`bool`): flag indicating if the text should be lower-cased as part of the tokenization
-    /// - strip_accents (`bool`): flag indicating if accents should be stripped from the text
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use rust_tokenizers::tokenizer::{SentencePieceTokenizer, Tokenizer};
-    /// let lower_case = false;
-    /// let tokenizer = SentencePieceTokenizer::from_file("path/to/vocab/file", lower_case).unwrap();
-    /// ```
-    pub fn from_file(path: &str, lower_case: bool) -> Result<ReformerTokenizer, TokenizerError> {
-        let vocab = ReformerVocab::from_file(path)?;
-        let bpe_ranks = BpePairVocab::from_sentencepiece_file(path)?;
-        let cache = RwLock::new(HashMap::new());
-        Ok(ReformerTokenizer {
-            vocab,
-            bpe_ranks,
-            cache,
-            lower_case,
-        })
-    }
-}
+impl ReformerTokenizer {}
 
 impl Tokenizer<ReformerVocab> for ReformerTokenizer {
     fn vocab(&self) -> &ReformerVocab {

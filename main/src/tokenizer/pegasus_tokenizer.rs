@@ -11,7 +11,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::error::TokenizerError;
 use crate::tokenizer::base_tokenizer::{
     Mask, Offset, OffsetSize, Token, TokenIdsWithOffsets, TokenIdsWithSpecialTokens, TokenRef,
 };
@@ -32,32 +31,6 @@ pub struct PegasusTokenizer {
 }
 
 impl PegasusTokenizer {
-    /// Create a new instance of a `PegasusTokenizer`
-    /// Expects a SentencePiece protobuf file as an input.
-    ///
-    /// # Parameters
-    /// - path (`&str`): path to the SentencePiece model file
-    /// - lower_case (`bool`): flag indicating if the text should be lower-cased as part of the tokenization
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use rust_tokenizers::tokenizer::{MarianTokenizer, Tokenizer};
-    /// let lower_case = false;
-    /// let tokenizer =
-    ///     MarianTokenizer::from_files("path/to/vocab/file", "path/to/model/file", lower_case)
-    ///         .unwrap();
-    /// ```
-    pub fn from_file(path: &str, lower_case: bool) -> Result<PegasusTokenizer, TokenizerError> {
-        let vocab = PegasusVocab::from_file(path)?;
-        let model = SentencePieceModel::from_file(path)?;
-        Ok(PegasusTokenizer {
-            model,
-            vocab,
-            lower_case,
-        })
-    }
-
     /// Create a new instance of a `PegasusTokenizer` from an existing vocabulary and model
     ///
     /// # Parameters

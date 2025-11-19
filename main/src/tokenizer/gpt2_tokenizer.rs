@@ -12,7 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::error::TokenizerError;
 use crate::tokenizer::constants::UNICODE_TO_BYTES;
 use crate::tokenizer::tokenization_utils::{
     bpe, fix_mask, split_on_bpe_pairs, split_on_regex_with_lookahead, split_on_special_tokens,
@@ -20,7 +19,7 @@ use crate::tokenizer::tokenization_utils::{
 use crate::tokenizer::tokenization_utils::{lowercase, BpeCache};
 use crate::tokenizer::{MultiThreadedTokenizer, Tokenizer};
 use crate::vocab::bpe_vocab::BpePairVocab;
-use crate::vocab::{Gpt2Vocab, Vocab};
+use crate::vocab::Gpt2Vocab;
 use crate::{Mask, Token, TokenRef};
 use itertools::Itertools;
 use regex::Regex;
@@ -44,44 +43,6 @@ pub struct Gpt2Tokenizer {
 }
 
 impl Gpt2Tokenizer {
-    /// Create a new instance of a `Gpt2Tokenizer`
-    /// Expects a vocabulary json file and a merges file as an input.
-    ///
-    /// # Parameters
-    /// - vocab_path (`&str`): path to the vocabulary file
-    /// - merges_path (`&str`): path to the merges file (use as part of the BPE encoding process)
-    /// - lower_case (`bool`): flag indicating if the text should be lower-cased as part of the tokenization
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use rust_tokenizers::tokenizer::{Gpt2Tokenizer, Tokenizer};
-    /// let lower_case = false;
-    /// let tokenizer =
-    ///     Gpt2Tokenizer::from_file("path/to/vocab/file", "path/to/merges/file", lower_case).unwrap();
-    /// ```
-    pub fn from_file(
-        vocab_path: &str,
-        merges_path: &str,
-        lower_case: bool,
-    ) -> Result<Gpt2Tokenizer, TokenizerError> {
-        let vocab = Gpt2Vocab::from_file(vocab_path)?;
-        let bpe_ranks = BpePairVocab::from_file(merges_path)?;
-        let cache = RwLock::new(HashMap::new());
-        let pattern_lookahead = Regex::new(r"\s+\S").unwrap();
-        let pattern_tokenization =
-            Regex::new(r"'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+")
-                .unwrap();
-        Ok(Gpt2Tokenizer {
-            vocab,
-            bpe_ranks,
-            cache,
-            pattern_lookahead,
-            pattern_tokenization,
-            lower_case,
-        })
-    }
-
     /// Create a new instance of a `Gpt2Tokenizer` from an existing vocabulary and merges
     ///
     /// # Parameters

@@ -12,11 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::error::TokenizerError;
 use crate::tokenizer::tokenization_utils::{openai_gpt_bpe, split_on_bpe_pairs, BpeCache};
 use crate::tokenizer::{BaseTokenizer, MultiThreadedTokenizer, Tokenizer};
 use crate::vocab::bpe_vocab::BpePairVocab;
-use crate::vocab::{OpenAiGptVocab, Vocab};
+use crate::vocab::OpenAiGptVocab;
 use crate::{Mask, Token, TokenRef};
 use std::collections::HashMap;
 use std::sync::RwLock;
@@ -33,40 +32,6 @@ pub struct OpenAiGptTokenizer {
 }
 
 impl OpenAiGptTokenizer {
-    /// Create a new instance of a `OpenAiGptTokenizer`
-    /// Expects a vocabulary flat file and merges file as an input.
-    ///
-    /// # Parameters
-    /// - vocab_path (`&str`): path to the vocabulary file
-    /// - merges_path (`&str`): path to the merges file (use as part of the BPE encoding process)
-    /// - lower_case (`bool`): flag indicating if the text should be lower-cased as part of the tokenization
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use rust_tokenizers::tokenizer::{OpenAiGptTokenizer, Tokenizer};
-    /// let lower_case = false;
-    /// let tokenizer =
-    ///     OpenAiGptTokenizer::from_file("path/to/vocab/file", "path/to/merges/file", lower_case)
-    ///         .unwrap();
-    /// ```
-    pub fn from_file(
-        vocab_path: &str,
-        merges_path: &str,
-        lower_case: bool,
-    ) -> Result<OpenAiGptTokenizer, TokenizerError> {
-        let vocab = OpenAiGptVocab::from_file(vocab_path)?;
-        let base_tokenizer = BaseTokenizer::from_existing_vocab(vocab.clone(), lower_case, true);
-        let bpe_ranks = BpePairVocab::from_file(merges_path)?;
-        let cache = RwLock::new(HashMap::new());
-        Ok(OpenAiGptTokenizer {
-            vocab,
-            base_tokenizer,
-            bpe_ranks,
-            cache,
-        })
-    }
-
     /// Create a new instance of a `OpenAiGptTokenizer` from an existing vocabulary and merges
     ///
     /// # Parameters

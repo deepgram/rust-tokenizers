@@ -10,23 +10,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::error::TokenizerError;
-use crate::vocab::base_vocab::swap_key_values;
-use crate::vocab::sentencepiece_proto::sentencepiece_model::ModelProto;
 use crate::vocab::Vocab;
-use protobuf::Message;
 use std::collections::{HashMap, HashSet};
-use std::fs::File;
-use std::io::Read;
-
-pub static FAIRSEQ_LANGUAGE_CODES: [&str; 52] = [
-    ">>ar<<", ">>cs<<", ">>de<<", ">>en<<", ">>es<<", ">>et<<", ">>fi<<", ">>fr<<", ">>gu<<",
-    ">>hi<<", ">>it<<", ">>ja<<", ">>kk<<", ">>ko<<", ">>lt<<", ">>lv<<", ">>my<<", ">>ne<<",
-    ">>nl<<", ">>ro<<", ">>ru<<", ">>si<<", ">>tr<<", ">>vi<<", ">>zh<<", ">>af<<", ">>az<<",
-    ">>bn<<", ">>fa<<", ">>he<<", ">>hr<<", ">>id<<", ">>ka<<", ">>km<<", ">>mk<<", ">>ml<<",
-    ">>mn<<", ">>mr<<", ">>pl<<", ">>ps<<", ">>pt<<", ">>sv<<", ">>sw<<", ">>ta<<", ">>te<<",
-    ">>th<<", ">>tl<<", ">>uk<<", ">>ur<<", ">>xh<<", ">>gl<<", ">>sl<<",
-];
 
 /// # MBart50 Vocab
 /// Vocabulary for MBart50 tokenizer. Contains the following special values:
@@ -111,78 +96,6 @@ impl Vocab for MBart50Vocab {
 
     fn special_indices(&self) -> &HashMap<i64, String> {
         &self.special_indices
-    }
-
-    fn from_file(path: &str) -> Result<MBart50Vocab, TokenizerError> {
-        let mut f = File::open(path).map_err(|e| {
-            TokenizerError::FileNotFound(format!("{} vocabulary file not found :{}", path, e))
-        })?;
-        let mut contents = Vec::new();
-        let proto = match f.read_to_end(&mut contents) {
-            Ok(_) => match ModelProto::parse_from_bytes(contents.as_slice()) {
-                Ok(proto_value) => proto_value,
-                Err(e) => {
-                    return Err(TokenizerError::VocabularyParsingError(e.to_string()));
-                }
-            },
-            Err(e) => {
-                return Err(TokenizerError::VocabularyParsingError(e.to_string()));
-            }
-        };
-        let mut values = HashMap::new();
-        let mut special_values = HashMap::new();
-
-        values.insert(MBart50Vocab::cls_value().to_owned(), values.len() as i64);
-        values.insert(MBart50Vocab::pad_value().to_owned(), values.len() as i64);
-        values.insert(MBart50Vocab::eos_value().to_owned(), values.len() as i64);
-        values.insert(
-            MBart50Vocab::unknown_value().to_owned(),
-            values.len() as i64,
-        );
-        for piece in proto.get_pieces().iter().skip(3) {
-            values.insert(piece.get_piece().to_owned(), values.len() as i64);
-        }
-
-        for language_code in FAIRSEQ_LANGUAGE_CODES.iter() {
-            values.insert(language_code.to_string(), values.len() as i64);
-            MBart50Vocab::_register_as_special_value(language_code, &values, &mut special_values)?;
-        }
-
-        values.insert(MBart50Vocab::mask_value().to_owned(), values.len() as i64);
-
-        let unknown_value = MBart50Vocab::unknown_value();
-        MBart50Vocab::_register_as_special_value(unknown_value, &values, &mut special_values)?;
-
-        let sep_value = MBart50Vocab::sep_value();
-        MBart50Vocab::_register_as_special_value(sep_value, &values, &mut special_values)?;
-
-        let eos_value = MBart50Vocab::eos_value();
-        MBart50Vocab::_register_as_special_value(eos_value, &values, &mut special_values)?;
-
-        let cls_value = MBart50Vocab::cls_value();
-        MBart50Vocab::_register_as_special_value(cls_value, &values, &mut special_values)?;
-
-        let mask_value = MBart50Vocab::mask_value();
-        MBart50Vocab::_register_as_special_value(mask_value, &values, &mut special_values)?;
-
-        let pad_value = MBart50Vocab::pad_value();
-        MBart50Vocab::_register_as_special_value(pad_value, &values, &mut special_values)?;
-
-        let indices = swap_key_values(&values);
-        let special_indices = swap_key_values(&special_values);
-        let language_codes_bytes = FAIRSEQ_LANGUAGE_CODES
-            .iter()
-            .map(|f| f.as_bytes().to_vec())
-            .collect::<HashSet<Vec<u8>>>();
-
-        Ok(MBart50Vocab {
-            values,
-            indices,
-            unknown_value,
-            special_values,
-            special_indices,
-            language_codes_bytes,
-        })
     }
 
     fn token_to_id(&self, token: &str) -> i64 {

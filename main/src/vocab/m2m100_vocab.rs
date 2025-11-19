@@ -10,22 +10,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::error::TokenizerError;
-use crate::vocab::base_vocab::swap_key_values;
 use crate::vocab::Vocab;
 use std::collections::{HashMap, HashSet};
-use std::fs::File;
-use std::io::BufReader;
-
-pub static FAIRSEQ_LANGUAGE_CODES: [&str; 100] = [
-    "af", "am", "ar", "ast", "az", "ba", "be", "bg", "bn", "br", "bs", "ca", "ceb", "cs", "cy",
-    "da", "de", "el", "en", "es", "et", "fa", "ff", "fi", "fr", "fy", "ga", "gd", "gl", "gu", "ha",
-    "he", "hi", "hr", "ht", "hu", "hy", "id", "ig", "ilo", "is", "it", "ja", "jv", "ka", "kk",
-    "km", "kn", "ko", "lb", "lg", "ln", "lo", "lt", "lv", "mg", "mk", "ml", "mn", "mr", "ms", "my",
-    "ne", "nl", "no", "ns", "oc", "or", "pa", "pl", "ps", "pt", "ro", "ru", "sd", "si", "sk", "sl",
-    "so", "sq", "sr", "ss", "su", "sv", "sw", "ta", "th", "tl", "tn", "tr", "uk", "ur", "uz", "vi",
-    "wo", "xh", "yi", "yo", "zh", "zu",
-];
 
 /// # M2M100 Vocab
 /// Vocabulary for M2M100 tokenizer. Contains the following special values:
@@ -104,77 +90,6 @@ impl Vocab for M2M100Vocab {
 
     fn special_indices(&self) -> &HashMap<i64, String> {
         &self.special_indices
-    }
-
-    fn from_file(path: &str) -> Result<M2M100Vocab, TokenizerError> {
-        let f = File::open(path).map_err(|e| {
-            TokenizerError::FileNotFound(format!("{} vocabulary file not found :{}", path, e))
-        })?;
-        let br = BufReader::new(f);
-        let mut values: HashMap<String, i64> = match serde_json::from_reader(br) {
-            Ok(value) => value,
-            Err(e) => {
-                return Err(TokenizerError::VocabularyParsingError(e.to_string()));
-            }
-        };
-        let mut special_values = HashMap::new();
-
-        for language_code in FAIRSEQ_LANGUAGE_CODES.iter() {
-            let language_code = if language_code.len() == 2 {
-                format!(">>{}.<<", language_code)
-            } else if language_code.len() == 3 {
-                format!(">>{}<<", language_code)
-            } else {
-                return Err(TokenizerError::VocabularyParsingError(
-                    "M2M100 Vocab only supports language code of length 2 or 3".to_string(),
-                ));
-            };
-            values.insert(language_code.clone(), values.len() as i64);
-            M2M100Vocab::_register_as_special_value(
-                language_code.as_str(),
-                &values,
-                &mut special_values,
-            )?;
-        }
-
-        let unknown_value = M2M100Vocab::unknown_value();
-        M2M100Vocab::_register_as_special_value(unknown_value, &values, &mut special_values)?;
-
-        let sep_value = M2M100Vocab::sep_value();
-        M2M100Vocab::_register_as_special_value(sep_value, &values, &mut special_values)?;
-
-        let bos_value = M2M100Vocab::bos_value();
-        M2M100Vocab::_register_as_special_value(bos_value, &values, &mut special_values)?;
-
-        let eos_value = M2M100Vocab::eos_value();
-        M2M100Vocab::_register_as_special_value(eos_value, &values, &mut special_values)?;
-
-        let pad_value = M2M100Vocab::pad_value();
-        M2M100Vocab::_register_as_special_value(pad_value, &values, &mut special_values)?;
-
-        let indices = swap_key_values(&values);
-        let special_indices = swap_key_values(&special_values);
-        let language_codes_bytes = FAIRSEQ_LANGUAGE_CODES
-            .iter()
-            .map(|f| {
-                if f.len() == 2 {
-                    format!(">>{}.<<", f)
-                } else {
-                    format!(">>{}<<", f)
-                }
-                .as_bytes()
-                .to_vec()
-            })
-            .collect::<HashSet<Vec<u8>>>();
-
-        Ok(M2M100Vocab {
-            values,
-            indices,
-            unknown_value,
-            special_values,
-            special_indices,
-            language_codes_bytes,
-        })
     }
 
     fn token_to_id(&self, token: &str) -> i64 {

@@ -11,14 +11,8 @@
 // limitations under the License.
 
 use crate::error::TokenizerError;
-use crate::vocab::base_vocab::swap_key_values;
-use crate::vocab::sentencepiece_proto::sentencepiece_model::ModelProto;
 use crate::vocab::Vocab;
-use protobuf::Message;
-use std::collections::hash_map::Entry;
 use std::collections::HashMap;
-use std::fs::File;
-use std::io::Read;
 
 /// # Pegasus Vocab
 /// Vocabulary for Pegasus tokenizer. Contains the following special values:
@@ -106,104 +100,6 @@ impl Vocab for PegasusVocab {
 
     fn special_indices(&self) -> &HashMap<i64, String> {
         &self.special_indices
-    }
-
-    fn from_file(path: &str) -> Result<PegasusVocab, TokenizerError> {
-        let mut f = File::open(path).map_err(|e| {
-            TokenizerError::FileNotFound(format!("{} vocabulary file not found :{}", path, e))
-        })?;
-        let mut contents = Vec::new();
-        let proto = match f.read_to_end(&mut contents) {
-            Ok(_) => match ModelProto::parse_from_bytes(contents.as_slice()) {
-                Ok(proto_value) => proto_value,
-                Err(e) => {
-                    return Err(TokenizerError::VocabularyParsingError(e.to_string()));
-                }
-            },
-            Err(e) => {
-                return Err(TokenizerError::VocabularyParsingError(e.to_string()));
-            }
-        };
-
-        let mut values = HashMap::new();
-        let mut special_values = HashMap::new();
-
-        // Insert special tokens (not contained in SentencePiece proto)
-        let mut offset = 0_i64;
-
-        // pad value
-        let pad_value = PegasusVocab::pad_value();
-        offset = PegasusVocab::_add_and_register_special_value(
-            &mut values,
-            &mut special_values,
-            pad_value,
-            offset,
-        )?;
-
-        // EOS value
-        let eos_value = PegasusVocab::eos_value();
-        offset = PegasusVocab::_add_and_register_special_value(
-            &mut values,
-            &mut special_values,
-            eos_value,
-            offset,
-        )?;
-
-        // Mask value
-        let mask_value = PegasusVocab::mask_value();
-        offset = PegasusVocab::_add_and_register_special_value(
-            &mut values,
-            &mut special_values,
-            mask_value,
-            offset,
-        )?;
-
-        // Sentence mask value
-        let mask_sent_value = PegasusVocab::mask_sent_value();
-        offset = PegasusVocab::_add_and_register_special_value(
-            &mut values,
-            &mut special_values,
-            mask_sent_value,
-            offset,
-        )?;
-
-        // Reserved additional special tokens
-        for idx in 2..103 {
-            let add_unk_token = format!("<unk_{}>", idx);
-            offset = PegasusVocab::_add_and_register_special_value(
-                &mut values,
-                &mut special_values,
-                add_unk_token.as_str(),
-                offset,
-            )?;
-        }
-
-        let mut current_piece: String;
-        let mut idx = 0;
-        for piece in proto.get_pieces().iter() {
-            current_piece = piece.get_piece().to_owned();
-            match values.entry(current_piece) {
-                Entry::Vacant(v) => {
-                    v.insert(idx as i64 + offset);
-                    idx += 1;
-                }
-                Entry::Occupied(_) => {}
-            };
-        }
-
-        let unknown_value = PegasusVocab::unknown_value();
-        PegasusVocab::_register_as_special_value(unknown_value, &values, &mut special_values)?;
-
-        let indices = swap_key_values(&values);
-        let special_indices = swap_key_values(&special_values);
-
-        Ok(PegasusVocab {
-            values,
-            indices,
-            unknown_value,
-            special_values,
-            special_indices,
-        })
     }
 
     fn token_to_id(&self, token: &str) -> i64 {

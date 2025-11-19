@@ -11,14 +11,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::error::TokenizerError;
-use crate::vocab::base_vocab::swap_key_values;
-use crate::vocab::sentencepiece_proto::sentencepiece_model::ModelProto;
 use crate::vocab::Vocab;
-use protobuf::Message;
 use std::collections::HashMap;
-use std::fs::File;
-use std::io::Read;
 
 /// # XLMRoBERTa Vocab
 /// Vocabulary for XLMRoBERTa tokenizer. Contains the following special values:
@@ -106,69 +100,6 @@ impl Vocab for XLMRobertaVocab {
 
     fn special_indices(&self) -> &HashMap<i64, String> {
         &self.special_indices
-    }
-
-    fn from_file(path: &str) -> Result<XLMRobertaVocab, TokenizerError> {
-        let mut f = File::open(path).map_err(|e| {
-            TokenizerError::FileNotFound(format!("{} vocabulary file not found :{}", path, e))
-        })?;
-        let mut contents = Vec::new();
-        let proto = match f.read_to_end(&mut contents) {
-            Ok(_) => match ModelProto::parse_from_bytes(contents.as_slice()) {
-                Ok(proto_value) => proto_value,
-                Err(e) => {
-                    return Err(TokenizerError::VocabularyParsingError(e.to_string()));
-                }
-            },
-            Err(e) => {
-                return Err(TokenizerError::VocabularyParsingError(e.to_string()));
-            }
-        };
-        let mut values = HashMap::new();
-        values.insert(XLMRobertaVocab::cls_value().to_owned(), values.len() as i64);
-        values.insert(XLMRobertaVocab::pad_value().to_owned(), values.len() as i64);
-        values.insert(XLMRobertaVocab::eos_value().to_owned(), values.len() as i64);
-        values.insert(
-            XLMRobertaVocab::unknown_value().to_owned(),
-            values.len() as i64,
-        );
-        for piece in proto.get_pieces().iter().skip(3) {
-            values.insert(piece.get_piece().to_owned(), values.len() as i64);
-        }
-        values.insert(
-            XLMRobertaVocab::mask_value().to_owned(),
-            values.len() as i64,
-        );
-
-        let mut special_values = HashMap::new();
-        let unknown_value = XLMRobertaVocab::unknown_value();
-        XLMRobertaVocab::_register_as_special_value(unknown_value, &values, &mut special_values)?;
-
-        let bos_value = XLMRobertaVocab::bos_value();
-        XLMRobertaVocab::_register_as_special_value(bos_value, &values, &mut special_values)?;
-
-        let eos_value = XLMRobertaVocab::eos_value();
-        XLMRobertaVocab::_register_as_special_value(eos_value, &values, &mut special_values)?;
-
-        let cls_value = XLMRobertaVocab::cls_value();
-        XLMRobertaVocab::_register_as_special_value(cls_value, &values, &mut special_values)?;
-
-        let mask_value = XLMRobertaVocab::mask_value();
-        XLMRobertaVocab::_register_as_special_value(mask_value, &values, &mut special_values)?;
-
-        let pad_value = XLMRobertaVocab::pad_value();
-        XLMRobertaVocab::_register_as_special_value(pad_value, &values, &mut special_values)?;
-
-        let indices = swap_key_values(&values);
-        let special_indices = swap_key_values(&special_values);
-
-        Ok(XLMRobertaVocab {
-            values,
-            indices,
-            unknown_value,
-            special_values,
-            special_indices,
-        })
     }
 
     fn token_to_id(&self, token: &str) -> i64 {

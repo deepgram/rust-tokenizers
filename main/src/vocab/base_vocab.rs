@@ -12,17 +12,7 @@
 use crate::error::TokenizerError;
 use std::collections::HashMap;
 use std::fs::File;
-use std::hash::Hash;
 use std::io::{BufRead, BufReader};
-
-pub(crate) fn swap_key_values<T: Clone, U: Hash + Eq + Copy>(
-    input_hashmap: &HashMap<T, U>,
-) -> HashMap<U, T> {
-    input_hashmap
-        .iter()
-        .map(|(key, &value)| (value, key.clone()))
-        .collect()
-}
 
 /// # Base Vocab trait
 /// Defines a common interface to the vocabularies for use in the tokenizers.
@@ -44,20 +34,6 @@ pub trait Vocab {
 
     ///Return the map of token IDs to strings for special values
     fn special_indices(&self) -> &HashMap<i64, String>;
-
-    ///Read a vocabulary from file
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use rust_tokenizers::vocab::{BertVocab, Vocab};
-    /// let path = "path/to/file";
-    ///
-    /// let base_vocab = BertVocab::from_file(path);
-    /// ```
-    fn from_file(path: &str) -> Result<Self, TokenizerError>
-    where
-        Self: std::marker::Sized;
 
     /// Read a Bert-style vocab.txt file (single column, one token per line)
     /// The `from_file` method should be preferred, and needs to be implemented by the specific vocabularies
@@ -238,24 +214,6 @@ impl Vocab for BaseVocab {
 
     fn special_indices(&self) -> &HashMap<i64, String> {
         &self.special_indices
-    }
-
-    fn from_file(path: &str) -> Result<BaseVocab, TokenizerError> {
-        let values = BaseVocab::read_vocab_file(path)?;
-        let mut special_values = HashMap::new();
-        let unknown_value = BaseVocab::unknown_value();
-        BaseVocab::_register_as_special_value(unknown_value, &values, &mut special_values)?;
-
-        let indices = swap_key_values(&values);
-        let special_indices = swap_key_values(&special_values);
-
-        Ok(BaseVocab {
-            values,
-            indices,
-            unknown_value,
-            special_values,
-            special_indices,
-        })
     }
 
     fn token_to_id(&self, token: &str) -> i64 {

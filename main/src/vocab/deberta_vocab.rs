@@ -11,11 +11,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::error::TokenizerError;
-use crate::vocab::base_vocab::{swap_key_values, Vocab};
+use crate::vocab::base_vocab::Vocab;
 use std::collections::HashMap;
-use std::fs::File;
-use std::io::BufReader;
 
 /// # DeBERTa Vocab
 /// Vocabulary for DeBERTa tokenizer. Contains the following special values:
@@ -103,51 +100,6 @@ impl Vocab for DeBERTaVocab {
 
     fn special_indices(&self) -> &HashMap<i64, String> {
         &self.special_indices
-    }
-
-    fn from_file(path: &str) -> Result<DeBERTaVocab, TokenizerError> {
-        let f = File::open(path).map_err(|e| {
-            TokenizerError::FileNotFound(format!("{} vocabulary file not found :{}", path, e))
-        })?;
-        let br = BufReader::new(f);
-        let values: HashMap<String, i64> = match serde_json::from_reader(br) {
-            Ok(value) => value,
-            Err(e) => {
-                return Err(TokenizerError::VocabularyParsingError(e.to_string()));
-            }
-        };
-        let mut special_values = HashMap::new();
-        let unknown_value = DeBERTaVocab::unknown_value();
-        DeBERTaVocab::_register_as_special_value(unknown_value, &values, &mut special_values)?;
-
-        let bos_value = DeBERTaVocab::bos_value();
-        DeBERTaVocab::_register_as_special_value(bos_value, &values, &mut special_values)?;
-
-        let eos_value = DeBERTaVocab::eos_value();
-        DeBERTaVocab::_register_as_special_value(eos_value, &values, &mut special_values)?;
-
-        let cls_value = DeBERTaVocab::cls_value();
-        DeBERTaVocab::_register_as_special_value(cls_value, &values, &mut special_values)?;
-
-        let mask_value = DeBERTaVocab::mask_value();
-        DeBERTaVocab::_register_as_special_value(mask_value, &values, &mut special_values)?;
-
-        let pad_value = DeBERTaVocab::pad_value();
-        DeBERTaVocab::_register_as_special_value(pad_value, &values, &mut special_values)?;
-
-        let sep_value = DeBERTaVocab::sep_value();
-        DeBERTaVocab::_register_as_special_value(sep_value, &values, &mut special_values)?;
-
-        let indices = swap_key_values(&values);
-        let special_indices = swap_key_values(&special_values);
-
-        Ok(DeBERTaVocab {
-            values,
-            indices,
-            unknown_value,
-            special_values,
-            special_indices,
-        })
     }
 
     fn token_to_id(&self, token: &str) -> i64 {

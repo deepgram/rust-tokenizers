@@ -11,10 +11,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::error::TokenizerError;
 use crate::tokenizer::tokenization_utils::{clean_text, decompose_nfkc, is_whitespace, lowercase};
 use crate::tokenizer::{MultiThreadedTokenizer, Tokenizer};
-use crate::vocab::{SentencePieceBpeModel, SentencePieceVocab, Vocab};
+use crate::vocab::{SentencePieceBpeModel, SentencePieceVocab};
 use crate::{Token, TokenRef};
 
 /// # SentencePiece tokenizer
@@ -30,34 +29,6 @@ pub struct SentencePieceBpeTokenizer {
 }
 
 impl SentencePieceBpeTokenizer {
-    /// Create a new instance of a `SentencePieceBpeTokenizer`
-    /// Expects a SentencePiece protobuf file as an input.
-    ///
-    /// # Parameters
-    /// - path (`&str`): path to the SentencePiece model file
-    /// - lower_case (`bool`): flag indicating if the text should be lower-cased as part of the tokenization
-    /// - strip_accents (`bool`): flag indicating if accents should be stripped from the text
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use rust_tokenizers::tokenizer::{SentencePieceTokenizer, Tokenizer};
-    /// let lower_case = false;
-    /// let tokenizer = SentencePieceTokenizer::from_file("path/to/vocab/file", lower_case).unwrap();
-    /// ```
-    pub fn from_file(
-        path: &str,
-        lower_case: bool,
-    ) -> Result<SentencePieceBpeTokenizer, TokenizerError> {
-        let model = SentencePieceBpeModel::from_file(path)?;
-        let vocab = SentencePieceVocab::from_file(path)?;
-        Ok(SentencePieceBpeTokenizer {
-            model,
-            vocab,
-            lower_case,
-        })
-    }
-
     /// Create a new instance of a `SentencePieceBpeTokenizer` from an existing vocabulary and model
     ///
     /// # Parameters

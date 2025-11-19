@@ -10,7 +10,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::error::TokenizerError;
 use crate::tokenizer::tokenization_utils::{
     clean_text, decompose_nfkc, is_whitespace, lowercase, split_on_special_tokens,
 };
@@ -33,32 +32,6 @@ pub struct T5Tokenizer {
 }
 
 impl T5Tokenizer {
-    /// Create a new instance of a `T5Tokenizer`
-    /// Expects a SentencePiece protobuf file as an input.
-    ///
-    /// # Parameters
-    /// - path (`&str`): path to the SentencePiece model file
-    /// - lower_case (`bool`): flag indicating if the text should be lower-cased as part of the tokenization
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use rust_tokenizers::tokenizer::{T5Tokenizer, Tokenizer};
-    /// let lower_case = false;
-    /// let tokenizer = T5Tokenizer::from_file("path/to/vocab/file", lower_case).unwrap();
-    /// ```
-    pub fn from_file(path: &str, lower_case: bool) -> Result<T5Tokenizer, TokenizerError> {
-        let model = SentencePieceModel::from_file(path)?;
-        let vocab = T5Vocab::from_file(path)?;
-        let eos_token_id = vocab.token_to_id(T5Vocab::eos_value());
-        Ok(T5Tokenizer {
-            model,
-            vocab,
-            lower_case,
-            eos_token_id,
-        })
-    }
-
     /// Create a new instance of a `T5Tokenizer` from an existing vocabulary and model
     ///
     /// # Parameters

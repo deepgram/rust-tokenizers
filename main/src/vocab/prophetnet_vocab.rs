@@ -10,8 +10,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::error::TokenizerError;
-use crate::vocab::base_vocab::{swap_key_values, Vocab};
+use crate::vocab::base_vocab::Vocab;
 use std::collections::HashMap;
 
 /// # ProphetNet Vocab
@@ -93,37 +92,6 @@ impl Vocab for ProphetNetVocab {
 
     fn special_indices(&self) -> &HashMap<i64, String> {
         &self.special_indices
-    }
-
-    fn from_file(path: &str) -> Result<ProphetNetVocab, TokenizerError> {
-        let values = ProphetNetVocab::read_vocab_file(path)?;
-        let mut special_values = HashMap::new();
-
-        let unknown_value = ProphetNetVocab::unknown_value();
-        ProphetNetVocab::_register_as_special_value(unknown_value, &values, &mut special_values)?;
-
-        let pad_value = ProphetNetVocab::pad_value();
-        ProphetNetVocab::_register_as_special_value(pad_value, &values, &mut special_values)?;
-
-        let cls_value = ProphetNetVocab::cls_value();
-        ProphetNetVocab::_register_as_special_value(cls_value, &values, &mut special_values)?;
-
-        let sep_value = ProphetNetVocab::sep_value();
-        ProphetNetVocab::_register_as_special_value(sep_value, &values, &mut special_values)?;
-
-        let mask_value = ProphetNetVocab::mask_value();
-        ProphetNetVocab::_register_as_special_value(mask_value, &values, &mut special_values)?;
-
-        let indices = swap_key_values(&values);
-        let special_indices = swap_key_values(&special_values);
-
-        Ok(ProphetNetVocab {
-            values,
-            indices,
-            unknown_value,
-            special_values,
-            special_indices,
-        })
     }
 
     fn token_to_id(&self, token: &str) -> i64 {

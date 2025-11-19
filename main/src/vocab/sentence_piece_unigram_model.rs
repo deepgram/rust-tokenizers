@@ -10,15 +10,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::error::TokenizerError;
 use crate::tokenizer::tokenization_utils::{is_punctuation, is_whitespace};
-use crate::vocab::sentencepiece_proto::sentencepiece_model::ModelProto;
 use crate::{Mask, Offset, OffsetSize, Token, TokenRef};
 use hashbrown::HashMap as BrownHashMap;
 use itertools::Itertools;
-use protobuf::Message;
-use std::fs::File;
-use std::io::Read;
 
 #[derive(Debug, Clone, Copy)]
 pub struct Node<'a> {
@@ -67,59 +62,6 @@ pub struct SentencePieceModel {
 }
 
 impl SentencePieceModel {
-    /// Creates a SentencePiece Model from a protobuf file.
-    ///
-    /// # Example
-    /// ```no_run
-    /// use rust_tokenizers::vocab::SentencePieceModel;
-    /// let path = "path/to/spiece.model";
-    ///
-    /// let sentence_piece_model = SentencePieceModel::from_file(path);
-    /// ```
-    pub fn from_file(path: &str) -> Result<SentencePieceModel, TokenizerError> {
-        let mut f = File::open(path).map_err(|e| {
-            TokenizerError::FileNotFound(format!("{} vocabulary file not found :{}", path, e))
-        })?;
-        let mut contents = Vec::new();
-        let proto = match f.read_to_end(&mut contents) {
-            Ok(_) => match ModelProto::parse_from_bytes(contents.as_slice()) {
-                Ok(proto_value) => proto_value,
-                Err(e) => {
-                    return Err(TokenizerError::VocabularyParsingError(e.to_string()));
-                }
-            },
-            Err(e) => {
-                return Err(TokenizerError::VocabularyParsingError(e.to_string()));
-            }
-        };
-        let root = TrieNode::new("".to_string());
-        let mut vocab = SentencePieceModel { root };
-        for (idx, piece) in proto.get_pieces().iter().enumerate() {
-            vocab.insert(piece.get_piece(), piece.get_score(), idx as i64);
-        }
-        Ok(vocab)
-    }
-
-    fn insert(&mut self, word: &str, score: f32, index: i64) {
-        let char_count = word.chars().count();
-        let mut node = &mut self.root;
-
-        for (idx, character) in word.chars().enumerate() {
-            if !node.children.contains_key(&character) {
-                let mut text = node.text.clone();
-                text.push(character);
-                let new_node = TrieNode::new(text);
-                node.children.insert(character, new_node);
-            }
-            node = node.children.get_mut(&character).unwrap();
-            if idx == char_count - 1 {
-                node.end = true;
-                node.score = score;
-                node.index = index;
-            }
-        }
-    }
-
     /// Performs a common prefix search for a given query on the model Trie structure
     ///
     /// # Arguments

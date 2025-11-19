@@ -11,7 +11,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::error::TokenizerError;
 use crate::tokenizer::base_tokenizer::{
     Mask, Offset, OffsetSize, Token, TokenIdsWithOffsets, TokenIdsWithSpecialTokens, TokenRef,
 };
@@ -37,39 +36,6 @@ pub struct MarianTokenizer {
 }
 
 impl MarianTokenizer {
-    /// Create a new instance of a `MarianTokenizer`
-    /// Expects a json vocab file and a SentencePiece protobuf file as an input.
-    ///
-    /// # Parameters
-    /// - vocab_path (`&str`): path to the JSON vocab file
-    /// - model_path (`&str`): path to the SentencePiece model file
-    /// - lower_case (`bool`): flag indicating if the text should be lower-cased as part of the tokenization
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use rust_tokenizers::tokenizer::{MarianTokenizer, Tokenizer};
-    /// let lower_case = false;
-    /// let tokenizer =
-    ///     MarianTokenizer::from_files("path/to/vocab/file", "path/to/model/file", lower_case)
-    ///         .unwrap();
-    /// ```
-    pub fn from_files(
-        vocab_path: &str,
-        model_path: &str,
-        lower_case: bool,
-    ) -> Result<MarianTokenizer, TokenizerError> {
-        let vocab = MarianVocab::from_file(vocab_path)?;
-        let model = SentencePieceModel::from_file(model_path)?;
-        let pattern_language_code = Regex::new(r">>.+<<").unwrap();
-        Ok(MarianTokenizer {
-            model,
-            vocab,
-            pattern_language_code,
-            lower_case,
-        })
-    }
-
     /// Create a new instance of a `MarianTokenizer` from an existing vocabulary and model
     ///
     /// # Parameters

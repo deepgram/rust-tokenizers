@@ -10,7 +10,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::error::TokenizerError;
 use crate::tokenizer::base_tokenizer::{
     Mask, Offset, OffsetSize, Token, TokenIdsWithOffsets, TokenIdsWithSpecialTokens, TokenRef,
 };
@@ -35,30 +34,6 @@ pub struct MBart50Tokenizer {
 }
 
 impl MBart50Tokenizer {
-    /// Create a new instance of a `MBart50Tokenizer`
-    /// Expects a SentencePiece protobuf file as an input.
-    ///
-    /// # Parameters
-    /// - path (`&str`): path to the SentencePiece model file
-    /// - lower_case (`bool`): flag indicating if the text should be lower-cased as part of the tokenization
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use rust_tokenizers::tokenizer::{MBart50Tokenizer, Tokenizer};
-    /// let lower_case = false;
-    /// let tokenizer = MBart50Tokenizer::from_file("path/to/vocab/file", lower_case).unwrap();
-    /// ```
-    pub fn from_file(path: &str, lower_case: bool) -> Result<MBart50Tokenizer, TokenizerError> {
-        let model = SentencePieceModel::from_file(path)?;
-        let vocab = MBart50Vocab::from_file(path)?;
-        Ok(MBart50Tokenizer {
-            model,
-            vocab,
-            lower_case,
-        })
-    }
-
     /// Create a new instance of a `MBart50Tokenizer` from an existing vocabulary and model
     ///
     /// # Parameters

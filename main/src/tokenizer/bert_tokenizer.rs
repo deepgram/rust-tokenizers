@@ -12,7 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::error::TokenizerError;
 use crate::tokenizer::base_tokenizer::{
     BaseTokenizer, Mask, MultiThreadedTokenizer, Offset, OffsetSize, Token, TokenIdsWithOffsets,
     TokenIdsWithSpecialTokens, TokenRef, Tokenizer,
@@ -30,37 +29,6 @@ pub struct BertTokenizer {
 }
 
 impl BertTokenizer {
-    /// Create a new instance of a `BertTokenizer`
-    /// Expects a vocabulary flat-file as an input.
-    ///
-    /// # Parameters
-    /// - path (`&str`): path to the vocabulary file
-    /// - lower_case (`bool`): flag indicating if the text should be lower-cased as part of the tokenization
-    /// - strip_accents (`bool`): flag indicating if accents should be stripped from the text
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use rust_tokenizers::tokenizer::{BertTokenizer, Tokenizer};
-    /// let strip_accents = false;
-    /// let lower_case = false;
-    /// let tokenizer =
-    ///     BertTokenizer::from_file("path/to/vocab/file", lower_case, strip_accents).unwrap();
-    /// ```
-    pub fn from_file(
-        path: &str,
-        lower_case: bool,
-        strip_accents: bool,
-    ) -> Result<BertTokenizer, TokenizerError> {
-        let vocab = BertVocab::from_file(path)?;
-        let base_tokenizer =
-            BaseTokenizer::from_existing_vocab(vocab.clone(), lower_case, strip_accents);
-        Ok(BertTokenizer {
-            vocab,
-            base_tokenizer,
-        })
-    }
-
     /// Create a new instance of a `BertTokenizer` from an existing vocabulary
     ///
     /// # Parameters

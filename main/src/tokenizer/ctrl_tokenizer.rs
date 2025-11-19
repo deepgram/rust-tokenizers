@@ -12,14 +12,13 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::error::TokenizerError;
 use crate::tokenizer::tokenization_utils::{
     ctrl_bpe, fix_mask, lowercase, split_on_bpe_pairs, split_on_regex, split_on_special_tokens,
     BpeCache,
 };
 use crate::tokenizer::{MultiThreadedTokenizer, Tokenizer};
 use crate::vocab::bpe_vocab::BpePairVocab;
-use crate::vocab::{OpenAiGptVocab, Vocab};
+use crate::vocab::OpenAiGptVocab;
 use crate::{Mask, Token, TokenRef};
 use regex::Regex;
 use std::collections::HashMap;
@@ -40,40 +39,6 @@ pub struct CtrlTokenizer {
 }
 
 impl CtrlTokenizer {
-    /// Create a new instance of a `CtrlTokenizer`
-    /// Expects a vocabulary json file and a merges file as an input.
-    ///
-    /// # Parameters
-    /// - vocab_path (`&str`): path to the vocabulary file
-    /// - merges_path (`&str`): path to the merges file (use as part of the BPE encoding process)
-    /// - lower_case (`bool`): flag indicating if the text should be lower-cased as part of the tokenization
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use rust_tokenizers::tokenizer::{CtrlTokenizer, Tokenizer};
-    /// let lower_case = false;
-    /// let tokenizer =
-    ///     CtrlTokenizer::from_file("path/to/vocab/file", "path/to/merges/file", lower_case).unwrap();
-    /// ```
-    pub fn from_file(
-        vocab_path: &str,
-        merges_path: &str,
-        lower_case: bool,
-    ) -> Result<CtrlTokenizer, TokenizerError> {
-        let vocab = OpenAiGptVocab::from_file(vocab_path)?;
-        let bpe_ranks = BpePairVocab::from_file(merges_path)?;
-        let cache = RwLock::new(HashMap::new());
-        let regex_pattern = Regex::new(r"\S+\n?").unwrap();
-        Ok(CtrlTokenizer {
-            vocab,
-            bpe_ranks,
-            cache,
-            regex_pattern,
-            lower_case,
-        })
-    }
-
     /// Create a new instance of a `CtrlTokenizer` from an existing vocabulary and merges
     ///
     /// # Parameters

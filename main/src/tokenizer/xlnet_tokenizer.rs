@@ -10,7 +10,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::error::TokenizerError;
 use crate::tokenizer::base_tokenizer::{TokenIdsWithOffsets, TokenIdsWithSpecialTokens};
 use crate::tokenizer::tokenization_utils::strip_accents;
 use crate::tokenizer::tokenization_utils::{
@@ -37,38 +36,6 @@ pub struct XLNetTokenizer {
 }
 
 impl XLNetTokenizer {
-    /// Create a new instance of a `XLNetTokenizer`
-    /// Expects a SentencePiece protobuf file as an input.
-    ///
-    /// # Parameters
-    /// - path (`&str`): path to the SentencePiece model file
-    /// - lower_case (`bool`): flag indicating if the text should be lower-cased as part of the tokenization
-    /// - strip_accents (`bool`): flag indicating if accents should be stripped from the text
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use rust_tokenizers::tokenizer::{Tokenizer, XLNetTokenizer};
-    /// let lower_case = false;
-    /// let strip_accents = false;
-    /// let tokenizer =
-    ///     XLNetTokenizer::from_file("path/to/vocab/file", lower_case, strip_accents).unwrap();
-    /// ```
-    pub fn from_file(
-        path: &str,
-        lower_case: bool,
-        strip_accents: bool,
-    ) -> Result<XLNetTokenizer, TokenizerError> {
-        let model = SentencePieceModel::from_file(path)?;
-        let vocab = XLNetVocab::from_file(path)?;
-        Ok(XLNetTokenizer {
-            model,
-            vocab,
-            lower_case,
-            strip_accents,
-        })
-    }
-
     /// Create a new instance of a `XLNetTokenizer` from an existing vocabulary and model
     ///
     /// # Parameters

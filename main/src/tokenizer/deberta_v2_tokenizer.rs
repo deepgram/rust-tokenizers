@@ -11,7 +11,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::error::TokenizerError;
 use crate::tokenizer::tokenization_utils::{
     clean_text, decompose_nfkc, is_whitespace, split_on_special_tokens, strip_accents,
 };
@@ -39,47 +38,6 @@ pub struct DeBERTaV2Tokenizer {
     add_prefix_space: bool,
 }
 impl DeBERTaV2Tokenizer {
-    /// Create a new instance of a `DeBERTaV2Tokenizer`
-    /// Expects a SentencePiece BPE protobuf file as an input.
-    ///
-    /// # Parameters
-    /// - path (`&str`): path to the SentencePiece model file
-    /// - lower_case (`bool`): flag indicating if the text should be lower-cased as part of the tokenization
-    /// - strip_accents (`bool`): flag indicating if accents should be stripped from the text
-    /// - add_prefix_space (`bool`): flag indicating if a space should be preprended to the input text before tokenization
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use rust_tokenizers::tokenizer::{DeBERTaV2Tokenizer, Tokenizer};
-    /// let strip_accents = false;
-    /// let lower_case = false;
-    /// let add_prefix_space = false;
-    /// let tokenizer = DeBERTaV2Tokenizer::from_file(
-    ///     "path/to/vocab/file",
-    ///     lower_case,
-    ///     strip_accents,
-    ///     add_prefix_space,
-    /// )
-    /// .unwrap();
-    /// ```
-    pub fn from_file(
-        path: &str,
-        lower_case: bool,
-        strip_accents: bool,
-        add_prefix_space: bool,
-    ) -> Result<DeBERTaV2Tokenizer, TokenizerError> {
-        let model = SentencePieceModel::from_file(path)?;
-        let vocab = DeBERTaV2Vocab::from_file(path)?;
-        Ok(DeBERTaV2Tokenizer {
-            model,
-            vocab,
-            lower_case,
-            strip_accents,
-            add_prefix_space,
-        })
-    }
-
     /// Create a new instance of a `DeBERTaV2Tokenizer` from an existing vocabulary and model
     ///
     /// # Parameters

@@ -10,7 +10,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::error::TokenizerError;
 use crate::tokenizer::tokenization_utils::{
     clean_text, decompose_nfkc, is_whitespace, lowercase, replace_string, split_on_special_tokens,
     strip_accents,
@@ -39,38 +38,6 @@ pub struct FNetTokenizer {
 }
 
 impl FNetTokenizer {
-    /// Create a new instance of a `FNetTokenizer`
-    /// Expects a SentencePiece BPE protobuf file as an input.
-    ///
-    /// # Parameters
-    /// - path (`&str`): path to the SentencePiece model file
-    /// - lower_case (`bool`): flag indicating if the text should be lower-cased as part of the tokenization
-    /// - strip_accents (`bool`): flag indicating if accents should be stripped from the text
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use rust_tokenizers::tokenizer::{FNetTokenizer, Tokenizer};
-    /// let strip_accents = false;
-    /// let lower_case = false;
-    /// let tokenizer =
-    ///     FNetTokenizer::from_file("path/to/vocab/file", lower_case, strip_accents).unwrap();
-    /// ```
-    pub fn from_file(
-        path: &str,
-        lower_case: bool,
-        strip_accents: bool,
-    ) -> Result<FNetTokenizer, TokenizerError> {
-        let model = SentencePieceBpeModel::from_file(path)?;
-        let vocab = FNetVocab::from_file(path)?;
-        Ok(FNetTokenizer {
-            model,
-            vocab,
-            lower_case,
-            strip_accents,
-        })
-    }
-
     /// Create a new instance of a `FNetTokenizer` from an existing vocabulary and model
     ///
     /// # Parameters

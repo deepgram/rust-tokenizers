@@ -51,7 +51,6 @@ mod roberta_vocab;
 mod sentence_piece_bpe_model;
 mod sentence_piece_unigram_model;
 mod sentence_piece_vocab;
-pub(crate) mod sentencepiece_proto;
 mod t5_vocab;
 mod xlm_roberta_vocab;
 mod xlnet_vocab;

@@ -12,7 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::error::TokenizerError;
 use crate::tokenizer::tokenization_utils::{clean_text, lowercase};
 use crate::tokenizer::tokenization_utils::{
     split_on_punct, split_on_special_tokens, strip_accents, tokenize_cjk_chars, truncate_sequences,
@@ -1455,37 +1454,6 @@ pub struct BaseTokenizer<T: Vocab> {
 }
 
 impl<T: Vocab + Sync> BaseTokenizer<T> {
-    /// Create a new instance of a `BaseTokenizer`
-    /// Expects a vocabulary flat-file as an input.
-    ///
-    /// # Parameters
-    /// - path (`&str`): path to the vocabulary file (only used for special character splitting)
-    /// - lower_case (`bool`): flag indicating if the text should be lower-cased as part of the tokenization
-    /// - strip_accents (`bool`): flag indicating if accents should be stripped from the text
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use rust_tokenizers::tokenizer::{BaseTokenizer, Tokenizer};
-    /// use rust_tokenizers::vocab::BaseVocab;
-    /// let strip_accents = false;
-    /// let lower_case = false;
-    /// let tokenizer: BaseTokenizer<BaseVocab> =
-    ///     BaseTokenizer::from_file("path/to/vocab/file", lower_case, strip_accents).unwrap();
-    /// ```
-    pub fn from_file(
-        path: &str,
-        lower_case: bool,
-        strip_accents: bool,
-    ) -> Result<BaseTokenizer<T>, TokenizerError> {
-        let vocab = T::from_file(path)?;
-        Ok(BaseTokenizer {
-            vocab,
-            lower_case,
-            strip_accents,
-        })
-    }
-
     /// Create a new instance of a `BaseTokenizer` from an existing vocabulary
     ///
     /// # Parameters

@@ -10,7 +10,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::error::TokenizerError;
 use crate::tokenizer::base_tokenizer::{
     Mask, Offset, OffsetSize, Token, TokenIdsWithOffsets, TokenIdsWithSpecialTokens, TokenRef,
 };
@@ -35,41 +34,6 @@ pub struct M2M100Tokenizer {
 }
 
 impl M2M100Tokenizer {
-    /// Create a new instance of a `M2M100Tokenizer`
-    /// Expects a json vocab file and a SentencePiece protobuf file as an input.
-    ///
-    /// # Parameters
-    /// - vocab_path (`&str`): path to the JSON vocab file
-    /// - model_path (`&str`): path to the SentencePiece model file
-    /// - lower_case (`bool`): flag indicating if the text should be lower-cased as part of the tokenization
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use rust_tokenizers::tokenizer::{M2M100Tokenizer, Tokenizer};
-    /// let lower_case = false;
-    /// let tokenizer = M2M100Tokenizer::from_files(
-    ///     "path/to/vocab/file",
-    ///     "path/to/spiece/model/file",
-    ///     lower_case,
-    /// )
-    /// .unwrap();
-    /// ```
-    pub fn from_files(
-        vocab_path: &str,
-        model_path: &str,
-        lower_case: bool,
-    ) -> Result<M2M100Tokenizer, TokenizerError> {
-        let vocab = M2M100Vocab::from_file(vocab_path)?;
-        let model = SentencePieceBpeModel::from_file(model_path)?;
-
-        Ok(M2M100Tokenizer {
-            model,
-            vocab,
-            lower_case,
-        })
-    }
-
     /// Create a new instance of a `M2M100Tokenizer` from an existing vocabulary and model
     ///
     /// # Parameters

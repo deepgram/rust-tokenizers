@@ -811,7 +811,7 @@ fn truncate_with_overflow(
     (overflow_tokens, overflow_offsets)
 }
 
-pub fn get_pairs(token: &[String]) -> Option<HashSet<BpePairRef>> {
+pub fn get_pairs(token: &[String]) -> Option<HashSet<BpePairRef<'_>>> {
     match token.len() {
         0 | 1 => None,
         _ => {

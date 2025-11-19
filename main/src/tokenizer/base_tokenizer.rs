@@ -296,17 +296,17 @@ where
     T: TokenTrait,
 {
     /// Creates an iterator from a sequence of `ConsolidatableTokens`.
-    fn iter_consolidate_tokens(&self) -> ConsolidatedTokenIterator<T>;
+    fn iter_consolidate_tokens(&self) -> ConsolidatedTokenIterator<'_, T>;
 }
 
 impl ConsolidatableTokens<Token> for Vec<Token> {
-    fn iter_consolidate_tokens(&self) -> ConsolidatedTokenIterator<Token> {
+    fn iter_consolidate_tokens(&self) -> ConsolidatedTokenIterator<'_, Token> {
         ConsolidatedTokenIterator::new(self)
     }
 }
 
 impl<'a> ConsolidatableTokens<TokenRef<'a>> for Vec<TokenRef<'a>> {
-    fn iter_consolidate_tokens(&self) -> ConsolidatedTokenIterator<TokenRef<'a>> {
+    fn iter_consolidate_tokens(&self) -> ConsolidatedTokenIterator<'_, TokenRef<'a>> {
         ConsolidatedTokenIterator::new(self)
     }
 }
@@ -360,7 +360,7 @@ impl Token {
     ///
     /// let token_ref = token.as_ref();
     /// ```
-    pub fn as_ref(&self) -> TokenRef {
+    pub fn as_ref(&self) -> TokenRef<'_> {
         //not a real implementation of AsRef because we do something slightly different
         TokenRef::from(self)
     }
